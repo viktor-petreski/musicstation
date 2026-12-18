@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>YouTube Live Station</title>
+
+<style>
+:root {
+  --bg:#101318;
+  --panel:#20262e;
+  --panel2:#292f38;
+  --accent:#00ced1;
+  --text:#f4f6f8;
+  --muted:#929ba7;
+  --danger:#ff5252;
+}
+
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+button,input {font:inherit;}
+button {cursor:pointer;}
+
+.app {
+  max-width:850px;
+  margin:auto;
+  padding:20px 16px 45px;
+}
+
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:22px;
+}
+
+.logo {
+  font-size:21px;
+  font-weight:850;
+  letter-spacing:1px;
+}
+
+.logo span {color:var(--accent);}
+
+.live-indicator {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:11px;
+  font-weight:800;
+  color:#ff5555;
+  letter-spacing:1px;
+}
+
+.dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#ff4444;
+  box-shadow:0 0 10px #ff4444;
+}
+
+.player-box {
+  background:#000;
+  border-radius:15px;
+  overflow:hidden;
+  width:100%;
+  aspect-ratio:16/9;
+  position:relative;
+}
+
+#player {
+  width:100%;
+  height:100%;
+}
+
+#player iframe {
+  width:100%;
+  height:100%;
+}
+
+.now-playing {
+  margin-top:18px;
+  margin-bottom:15px;
+}
+
+.label {
+  font-size:10px;
+  font-weight:800;
+  color:var(--accent);
+  letter-spacing:1.5px;
+  margin-bottom:7px;
+}
+
+#currentTitle {
+  font-size:17px;
+  font-weight:750;
+  overflow-wrap:anywhere;
+}
+
+#status {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.controls {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+  padding:16px 0 22px;
+}
+
+.control {
+  border:none;
+  background:transparent;
+  color:var(--text);
+  font-size:25px;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+}
+
+.control.main {
+  background:var(--accent);
+  color:#101318;
+  width:62px;
+  height:62px;
+  font-size:27px;
+  font-weight:bold;
+}
+
+.control:active {opacity:.65;}
+
+.section {
+  background:var(--panel);
+  border-radius:15px;
+  padding:17px;
+  margin-top:15px;
+}
+
+.section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+}
+
+.section-heading h2 {
+  margin:0;
+  font-size:15px;
+  letter-spacing:.5px;
+}
+
+.count {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.add-row {
+  display:flex;
+  gap:8px;
+}
+
+input {
+  min-width:0;
+  flex:1;
+  background:var(--bg);
+  color:white;
+  border:1px solid #343d48;
+  border-radius:9px;
+  padding:13px 12px;
+  outline:none;
+  font-size:13px;
+}
+
+input:focus {border-color:var(--accent);}
+
+.add-button {
+  border:none;
+  background:var(--accent);
+  color:#101318;
+  font-weight:800;
+  padding:0 17px;
+  border-radius:9px;
+  font-size:13px;
+}
+
+.hint {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+  margin-top:10px;
+}
+
+.playlist {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.track {
+  background:var(--panel2);
+  border-radius:10px;
+  padding:11px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+
+.track.active {
+  border:1px solid var(--accent);
+  background:#173137;
+}
+
+.track-number {
+  color:var(--muted);
+  font-size:12px;
+  min-width:20px;
+}
+
+.track-info {
+  flex:1;
+  min-width:0;
+}
+
+.track-title {
+  font-size:12px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}
+
+.track-sub {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.track-actions {
+  display:flex;
+  align-items:center;
+  gap:3px;
+}
+
+.small-button {
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  font-size:17px;
+  padding:7px;
+  min-width:30px;
+}
+
+.small-button.delete {color:var(--danger);}
+
+.small-button:disabled {
+  opacity:.25;
+  cursor:default;
+}
+
+.empty {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:24px 5px;
+}
+
+.bottom-actions {
+  display:flex;
+  gap:9px;
+  margin-top:13px;
+}
+
+.secondary {
+  flex:1;
+  border:1px solid #414b57;
+  background:transparent;
+  color:var(--text);
+  padding:12px 8px;
+  border-radius:9px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.secondary:active {background:var(--panel2);}
+
+.footer {
+  text-align:center;
+  font-size:10px;
+  color:#66717e;
+  margin-top:25px;
+  line-height:1.6;
+}
+
+.toast {
+  position:fixed;
+  bottom:25px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#303944;
+  color:white;
+  padding:12px 18px;
+  border-radius:9px;
+  font-size:12px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s;
+  z-index:20;
+  max-width:90%;
+  text-align:center;
+}
+
+.toast.show {opacity:1;}
+
+@media(min-width:700px) {
+  .app {padding-top:30px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="logo">YOUTUBE <span>STATION</span></div>
+  <div class="live-indicator">
+    <div class="dot"></div>
+    LIVE STATION
+  </div>
+</header>
+
+<div class="player-box">
+  <div id="player"></div>
+</div>
+
+<div class="now-playing">
+  <div class="label">NOW PLAYING</div>
+  <div id="currentTitle">No stream selected</div>
+  <div id="status">Add YouTube Live links to your playlist.</div>
+</div>
+
+<div class="controls">
+  <button class="control" onclick="previousTrack()">⏮</button>
+  <button class="control main" id="playButton" onclick="togglePlay()">▶</button>
+  <button class="control" onclick="nextTrack()">⏭</button>
+</div>
+
+<div class="section">
+  <div class="section-heading">
+    <h2>ADD LIVE STREAM</h2>
+  </div>
+
+  <form class="add-row" onsubmit="addTrack(event)">
+    <input id="urlInput" type="url"
+      placeholder="Paste YouTube Live URL..."
+      autocomplete="off" required>
+    <button class="add-button" type="submit">ADD +</button>
+  </form>
+
+  <div class="hint">
+    Supported links: youtube.com/watch?v=...,
+    youtu.be/... and youtube.com/live/...
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-heading">
+    <h2>MY PLAYLIST</h2>
+    <div class="count" id="trackCount">0 STREAMS</div>
+  </div>
+
+  <div class="playlist" id="playlist">
+    <div class="empty">Your playlist is empty.</div>
+  </div>
+
+  <div class="bottom-actions">
+    <button class="secondary" onclick="clearPlaylist()">CLEAR PLAYLIST</button>
+    <button class="secondary" onclick="exportPlaylist()">EXPORT LIST</button>
+  </div>
+</div>
+
+<div class="footer">
+  YOUTUBE LIVE STATION<br>
+  Independent HTML application · YouTube embedded player
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+/* =================================
+   SETTINGS
+================================= */
+
+const STORAGE_KEY = "youtube_live_station_v2";
+
+let playlist = [];
+let currentIndex = -1;
+let player = null;
+let playerReady = false;
+let isPlaying = false;
+let skipTimer = null;
+let wasPlayingBeforeHidden = false;
+
+
+/* =================================
+   STORAGE
+================================= */
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      playlist,
+      currentIndex
+    }));
+  } catch(e) {
+    showToast("Unable to save playlist.");
+  }
+}
+
+function loadData() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+    if (data && Array.isArray(data.playlist)) {
+      playlist = data.playlist.filter(item =>
+        item &&
+        typeof item.id === "string" &&
+        typeof item.title === "string"
+      );
+
+      currentIndex = Number.isInteger(data.currentIndex)
+        ? data.currentIndex : -1;
+
+      if (currentIndex < 0 || currentIndex >= playlist.length) {
+        currentIndex = -1;
+      }
+    }
+  } catch(e) {
+    playlist = [];
+    currentIndex = -1;
+  }
+}
+
+
+/* =================================
+   YOUTUBE URL
+================================= */
+
+function extractVideoId(url) {
+  try {
+    const parsed = new URL(url.trim());
+    const host = parsed.hostname.replace(/^www\./, "");
+    let id = "";
+
+    if (host === "youtu.be") {
+      id = parsed.pathname.split("/").filter(Boolean)[0] || "";
+    }
+
+    else if (
+      ["youtube.com","m.youtube.com",
+       "music.youtube.com","youtube-nocookie.com"].includes(host)
+    ) {
+      if (parsed.pathname === "/watch") {
+        id = parsed.searchParams.get("v") || "";
+      } else {
+        const parts = parsed.pathname.split("/").filter(Boolean);
+
+        if (["live","embed","shorts","v"].includes(parts[0])) {
+          id = parts[1] || "";
+        }
+      }
+    }
+
+    return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+
+  } catch(e) {
+    return null;
+  }
+}
+
+
+/* =================================
+   YOUTUBE IFRAME API
+================================= */
+
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = function() {
+
+  player = new YT.Player("player", {
+    width:"100%",
+    height:"100%",
+
+    playerVars:{
+      autoplay:0,
+      controls:1,
+      playsinline:1,
+      rel:0,
+      enablejsapi:1,
+      origin:location.origin
+    },
+
+    events:{
+      onReady:onPlayerReady,
+      onStateChange:onPlayerStateChange,
+      onError:onPlayerError
+    }
+  });
+
+};
+
+
+function onPlayerReady() {
+
+  playerReady = true;
+
+  if (playlist.length > 0) {
+    renderPlaylist();
+
+    if (currentIndex >= 0 && currentIndex < playlist.length) {
+
+      document.getElementById("currentTitle").textContent =
+        playlist[currentIndex].title;
+
+      player.cueVideoById(playlist[currentIndex].id);
+
+      showStatus("Restored. Press Play to continue.");
+
+    } else {
+      showStatus("Ready. Press Play to start.");
+    }
+  }
+}
+
+
+function onPlayerStateChange(event) {
+
+  if (event.data === YT.PlayerState.PLAYING) {
+
+    isPlaying = true;
+    setPlayButton("❚❚");
+    showStatus("Playing");
+
+  }
+
+  else if (event.data === YT.PlayerState.PAUSED) {
+
+    isPlaying = false;
+    setPlayButton("▶");
+    showStatus("Paused");
+
+  }
+
+  else if (event.data === YT.PlayerState.ENDED) {
+
+    isPlaying = false;
+    setPlayButton("▶");
+    showStatus("Stream ended. Loading next stream...");
+
+    nextTrack(true);
+
+  }
+
+  else if (event.data === YT.PlayerState.BUFFERING) {
+
+    showStatus("Buffering...");
+
+  }
+
+  else if (event.data === YT.PlayerState.CUED) {
+
+    showStatus("Ready to play");
+
+  }
+
+}
+
+
+function onPlayerError(event) {
+
+  isPlaying = false;
+  setPlayButton("▶");
+
+  showStatus("Stream unavailable. Trying next stream...");
+
+  showToast("YouTube error " + event.data);
+
+  nextTrack(true);
+
+}
+
+
+/* =================================
+   ADD STREAM
+================================= */
+
+function addTrack(event) {
+
+  event.preventDefault();
+
+  const input = document.getElementById("urlInput");
+  const id = extractVideoId(input.value.trim());
+
+  if (!id) {
+    showToast("Invalid YouTube URL.");
+    return;
+  }
+
+  if (playlist.some(item => item.id === id)) {
+    showToast("Stream already exists.");
+    return;
+  }
+
+  playlist.push({
+    id:id,
+    title:"YouTube Stream " + (playlist.length + 1)
+  });
+
+  saveData();
+  renderPlaylist();
+
+  input.value = "";
+
+  showToast("Stream added.");
+
+  if (playlist.length === 1) {
+    currentIndex = 0;
+    saveData();
+    loadTrack(0, false);
+  }
+}
+
+
+/* =================================
+   LOAD STREAM
+================================= */
+
+function loadTrack(index, autoplay = true) {
+
+  if (!playerReady || playlist.length === 0) {
+    showToast("Player is not ready.");
+    return;
+  }
+
+  if (index < 0 || index >= playlist.length) return;
+
+  clearTimeout(skipTimer);
+
+  currentIndex = index;
+  isPlaying = false;
+
+  const track = playlist[index];
+
+  document.getElementById("currentTitle").textContent = track.title;
+
+  showStatus("Loading stream...");
+  setPlayButton("▶");
+
+  renderPlaylist();
+  saveData();
+
+  player.loadVideoById({
+    videoId:track.id
+  });
+
+  if (!autoplay) {
+    player.pauseVideo();
+  }
+}
+
+
+/* =================================
+   CONTROLS
+================================= */
+
+function togglePlay() {
+
+  if (!playerReady) {
+    showToast("Player is loading.");
+    return;
+  }
+
+  if (playlist.length === 0) {
+    showToast("Add a stream first.");
+    return;
+  }
+
+  if (currentIndex === -1) {
+    loadTrack(0,true);
+    return;
+  }
+
+  const state = player.getPlayerState();
+
+  if (
+    state === YT.PlayerState.PLAYING ||
+    state === YT.PlayerState.BUFFERING
+  ) {
+    player.pauseVideo();
+  }
+
+  else if (
+    state === YT.PlayerState.UNSTARTED ||
+    state === -1
+  ) {
+    loadTrack(currentIndex,true);
+  }
+
+  else {
+    player.playVideo();
+  }
+}
+
+
+function nextTrack(automatic = false) {
+
+  if (!playerReady || playlist.length === 0) return;
+
+  clearTimeout(skipTimer);
+
+  const next = currentIndex + 1;
+
+  if (next >= playlist.length) {
+
+    isPlaying = false;
+    setPlayButton("▶");
+    showStatus("Playlist finished.");
+
+    return;
+  }
+
+  if (automatic) {
+    skipTimer = setTimeout(() => {
+      loadTrack(next,true);
+    },1000);
+  } else {
+    loadTrack(next,true);
+  }
+}
+
+
+function previousTrack() {
+
+  if (!playerReady || playlist.length === 0) return;
+
+  if (currentIndex > 0) {
+    loadTrack(currentIndex - 1,true);
+  } else {
+    loadTrack(0,true);
+  }
+}
+
+
+/* =================================
+   PLAYLIST
+================================= */
+
+function renderPlaylist() {
+
+  const container = document.getElementById("playlist");
+
+  document.getElementById("trackCount").textContent =
+    playlist.length + (playlist.length === 1 ? " STREAM" : " STREAMS");
+
+  if (playlist.length === 0) {
+    container.innerHTML =
+      '<div class="empty">Your playlist is empty.</div>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  playlist.forEach((track,index) => {
+
+    const item = document.createElement("div");
+
+    item.className = "track" +
+      (index === currentIndex ? " active" : "");
+
+    const number = document.createElement("div");
+    number.className = "track-number";
+    number.textContent = String(index + 1).padStart(2,"0");
+
+    const info = document.createElement("div");
+    info.className = "track-info";
+
+    const title = document.createElement("div");
+    title.className = "track-title";
+    title.textContent = track.title;
+
+    const sub = document.createElement("div");
+    sub.className = "track-sub";
+    sub.textContent = index === currentIndex
+      ? "CURRENT STREAM"
+      : "YOUTUBE LIVE";
+
+    info.append(title,sub);
+
+    const actions = document.createElement("div");
+    actions.className = "track-actions";
+
+    const play = createButton("▶","small-button",() => {
+      loadTrack(index,true);
+    });
+
+    const up = createButton("↑","small-button",() => {
+      moveTrack(index,-1);
+    });
+
+    const down = createButton("↓","small-button",() => {
+      moveTrack(index,1);
+    });
+
+    const remove = createButton("×","small-button delete",() => {
+      removeTrack(index);
+    });
+
+    up.disabled = index === 0;
+    down.disabled = index === playlist.length - 1;
+
+    actions.append(play,up,down,remove);
+    item.append(number,info,actions);
+    container.appendChild(item);
+
+  });
+}
+
+
+function createButton(symbol,className,callback) {
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = className;
+  button.textContent = symbol;
+  button.onclick = callback;
+
+  return button;
+}
+
+
+function moveTrack(index,direction) {
+
+  const newIndex = index + direction;
+
+  if (newIndex < 0 || newIndex >= playlist.length) return;
+
+  [playlist[index],playlist[newIndex]] =
+    [playlist[newIndex],playlist[index]];
+
+  if (currentIndex === index) {
+    currentIndex = newIndex;
+  } else if (currentIndex === newIndex) {
+    currentIndex = index;
+  }
+
+  saveData();
+  renderPlaylist();
+}
+
+
+function removeTrack(index) {
+
+  const wasCurrent = index === currentIndex;
+
+  playlist.splice(index,1);
+
+  if (playlist.length === 0) {
+
+    currentIndex = -1;
+    isPlaying = false;
+
+    if (playerReady) {
+      player.stopVideo();
+      player.clearVideo();
+    }
+
+    document.getElementById("currentTitle").textContent =
+      "No stream selected";
+
+    showStatus("Playlist is empty.");
+    setPlayButton("▶");
+
+  }
+
+  else if (wasCurrent) {
+
+    currentIndex = -1;
+    loadTrack(Math.min(index,playlist.length - 1),false);
+
+  }
+
+  else if (index < currentIndex) {
+    currentIndex--;
+  }
+
+  saveData();
+  renderPlaylist();
+
+  showToast("Stream removed.");
+}
+
+
+function clearPlaylist() {
+
+  if (playlist.length === 0) return;
+
+  if (!confirm("Delete all streams?")) return;
+
+  playlist = [];
+  currentIndex = -1;
+  isPlaying = false;
+
+  clearTimeout(skipTimer);
+
+  if (playerReady) {
+    player.stopVideo();
+    player.clearVideo();
+  }
+
+  document.getElementById("currentTitle").textContent =
+    "No stream selected";
+
+  showStatus("Playlist cleared.");
+  setPlayButton("▶");
+
+  saveData();
+  renderPlaylist();
+}
+
+
+/* =================================
+   EXPORT
+================================= */
+
+function exportPlaylist() {
+
+  if (playlist.length === 0) {
+    showToast("Nothing to export.");
+    return;
+  }
+
+  const content = playlist.map((track,index) =>
+    (index + 1) + ". https://www.youtube.com/watch?v=" + track.id
+  ).join("\n");
+
+  const blob = new Blob([content],{type:"text/plain"});
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "youtube-live-playlist.txt";
+  a.click();
+
+  URL.revokeObjectURL(url);
+
+  showToast("Playlist exported.");
+}
+
+
+/* =================================
+   IPHONE BACKGROUND RECOVERY
+================================= */
+
+document.addEventListener("visibilitychange",function() {
+
+  if (!playerReady) return;
+
+  if (document.hidden) {
+
+    const state = player.getPlayerState();
+
+    wasPlayingBeforeHidden =
+      state === YT.PlayerState.PLAYING ||
+      state === YT.PlayerState.BUFFERING;
+
+    saveData();
+
+  } else {
+
+    setTimeout(function() {
+
+      if (!playerReady || !wasPlayingBeforeHidden) return;
+
+      const state = player.getPlayerState();
+
+      if (
+        state !== YT.PlayerState.PLAYING &&
+        state !== YT.PlayerState.BUFFERING
+      ) {
+
+        showStatus("Attempting to resume playback...");
+
+        try {
+          player.playVideo();
+        } catch(e) {
+          showStatus("Press Play to resume.");
+        }
+
+      }
+
+    },800);
+
+  }
+
+});
+
+
+window.addEventListener("pagehide",function() {
+  saveData();
+});
+
+
+window.addEventListener("pageshow",function() {
+
+  if (playerReady && currentIndex >= 0) {
+    renderPlaylist();
+  }
+
+});
+
+
+/* =================================
+   INTERFACE
+================================= */
+
+function showStatus(message) {
+  document.getElementById("status").textContent = message;
+}
+
+function setPlayButton(symbol) {
+  document.getElementById("playButton").textContent = symbol;
+}
+
+let toastTimeout;
+
+function showToast(message) {
+
+  const toast = document.getElementById("toast");
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimeout);
+
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove("show");
+  },2500);
+}
+
+
+/* =================================
+   INITIALIZATION
+================================= */
+
+loadData();
+renderPlaylist();
+
+if (playlist.length > 0) {
+
+  if (currentIndex >= 0) {
+    document.getElementById("currentTitle").textContent =
+      playlist[currentIndex].title;
+  } else {
+    document.getElementById("currentTitle").textContent =
+      "Playlist loaded";
+  }
+
+  showStatus("Playlist restored. Press Play to start.");
+}
+
+</script>
+</body>
+</html>
